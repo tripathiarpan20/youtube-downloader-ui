@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Downloader</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>YouTube Downloader</h1>
+            <p class="subtitle">Paste a YouTube URL to get started</p>
+        </header>
+
+        {% if not has_ffmpeg %}
+        <div class="warning-banner">
+            ffmpeg not found — only pre-merged (lower quality) formats will be available.
+            Install ffmpeg for full resolution support.
+        </div>
+        {% endif %}
+
+        <div class="input-section">
+            <input
+                type="text"
+                id="url-input"
+                placeholder="Paste YouTube URL here..."
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <button id="fetch-btn" onclick="fetchInfo()">Fetch</button>
+        </div>
+
+        <div id="spinner" class="spinner hidden">
+            <div class="spinner-ring"></div>
+            <span>Fetching video info...</span>
+        </div>
+
+        <div id="error-msg" class="error hidden"></div>
+
+        <div id="video-card" class="video-card hidden">
+            <img id="video-thumb" src="" alt="Thumbnail">
+            <div class="video-meta">
+                <h2 id="video-title"></h2>
+                <span id="video-duration" class="duration"></span>
+            </div>
+        </div>
+
+        <div id="formats-section" class="formats-section hidden">
+            <h3>Select Quality</h3>
+            <div id="formats-list" class="formats-list"></div>
+            <button id="download-btn" class="download-btn" onclick="startDownload()" disabled>
+                Download
+            </button>
+        </div>
+
+        <div id="progress-section" class="progress-section hidden">
+            <div class="progress-bar-track">
+                <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="progress-info">
+                <span id="progress-percent">0%</span>
+                <span id="progress-speed"></span>
+                <span id="progress-eta"></span>
+            </div>
+            <div id="progress-status" class="progress-status"></div>
+        </div>
+
+        <div id="complete-section" class="complete-section hidden">
+            <div class="complete-icon">✓</div>
+            <p>Download complete!</p>
+            <p id="complete-filename" class="filename"></p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
