@@ -17,6 +17,7 @@ uv pip install youtube-downloader-ui
 ### Run directly (no install needed)
 
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
 uvx youtube-downloader-ui
 ```
 
