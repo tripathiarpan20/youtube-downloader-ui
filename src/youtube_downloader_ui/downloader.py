@@ -4,12 +4,24 @@ import os
 import shutil
 from typing import Callable
 
+import imageio_ffmpeg
 import yt_dlp
 
 
+def get_ffmpeg_path() -> str | None:
+    """Return the path to ffmpeg, preferring system install, falling back to bundled."""
+    system = shutil.which("ffmpeg")
+    if system:
+        return system
+    try:
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
 def check_ffmpeg() -> bool:
-    """Check if ffmpeg is available on the system."""
-    return shutil.which("ffmpeg") is not None
+    """Check if ffmpeg is available (system or bundled)."""
+    return get_ffmpeg_path() is not None
 
 
 def _estimate_filesize(fmt: dict, duration: float | None) -> int | None:
@@ -31,6 +43,9 @@ def extract_info(url: str) -> dict:
     download-ready format options (video+audio merged where needed).
     """
     ydl_opts = {"quiet": True, "no_warnings": True}
+    ffmpeg = get_ffmpeg_path()
+    if ffmpeg:
+        ydl_opts["ffmpeg_location"] = os.path.dirname(ffmpeg)
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)
 
@@ -197,6 +212,9 @@ def download(
         "quiet": True,
         "no_warnings": True,
     }
+    ffmpeg = get_ffmpeg_path()
+    if ffmpeg:
+        ydl_opts["ffmpeg_location"] = os.path.dirname(ffmpeg)
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
