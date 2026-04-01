@@ -1,5 +1,7 @@
 # YouTube Downloader UI
 
+![alt text](image.png)
+
 A local web UI for downloading YouTube videos. Paste a URL, pick a resolution, and download.
 
 Built with [Flask](https://flask.palletsprojects.com/) and [yt-dlp](https://github.com/yt-dlp/yt-dlp).
