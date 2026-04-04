@@ -52,7 +52,7 @@ def extract_info(url: str) -> dict:
     ydl_opts = {"quiet": True, "no_warnings": True}
     ffmpeg = get_ffmpeg_path()
     if ffmpeg:
-        ydl_opts["ffmpeg_location"] = os.path.dirname(ffmpeg)
+        ydl_opts["ffmpeg_location"] = ffmpeg
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)
 
@@ -221,7 +221,7 @@ def download(
     }
     ffmpeg = get_ffmpeg_path()
     if ffmpeg:
-        ydl_opts["ffmpeg_location"] = os.path.dirname(ffmpeg)
+        ydl_opts["ffmpeg_location"] = ffmpeg
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
