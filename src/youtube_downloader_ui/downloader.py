@@ -1,8 +1,15 @@
 """yt-dlp wrapper for video info extraction and downloading."""
 
 import os
+import re
 import shutil
 from typing import Callable
+
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
+
+
+def _strip_ansi(s: str) -> str:
+    return _ANSI_RE.sub("", s).strip() if s else ""
 
 import imageio_ffmpeg
 import yt_dlp
@@ -186,8 +193,8 @@ def download(
             on_progress({
                 "status": "downloading",
                 "percent": round(percent, 1),
-                "speed": d.get("_speed_str", ""),
-                "eta": d.get("_eta_str", ""),
+                "speed": _strip_ansi(d.get("_speed_str", "")),
+                "eta": _strip_ansi(d.get("_eta_str", "")),
             })
         elif status == "finished":
             final_filename = d.get("filename")
@@ -225,6 +232,7 @@ def download(
         "speed": "",
         "eta": "",
         "filename": os.path.basename(final_filename) if final_filename else "",
+        "filepath": final_filename or "",
     })
 
     return final_filename or ""

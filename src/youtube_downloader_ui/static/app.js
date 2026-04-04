@@ -17,9 +17,11 @@ const progressEta = document.getElementById("progress-eta");
 const progressStatus = document.getElementById("progress-status");
 const completeSection = document.getElementById("complete-section");
 const completeFilename = document.getElementById("complete-filename");
+const revealBtn = document.getElementById("reveal-btn");
 
 let currentUrl = "";
 let selectedFormatId = "";
+let currentDownloadId = "";
 
 // Auto-fetch on paste
 urlInput.addEventListener("paste", () => {
@@ -65,6 +67,12 @@ function resetUI() {
     formatsList.innerHTML = "";
     selectedFormatId = "";
     downloadBtn.disabled = true;
+    revealBtn.style.display = "none";
+}
+
+function revealFile() {
+    if (!currentDownloadId) return;
+    fetch(`/api/reveal/${currentDownloadId}`);
 }
 
 async function fetchInfo() {
@@ -185,6 +193,8 @@ async function startDownload() {
             return;
         }
 
+        currentDownloadId = data.download_id;
+
         // Connect to SSE for progress
         const evtSource = new EventSource(`/api/progress/${data.download_id}`);
         evtSource.onmessage = (e) => {
@@ -213,6 +223,7 @@ async function startDownload() {
                 completeFilename.textContent = state.filename || "";
                 completeSection.classList.remove("hidden");
                 downloadBtn.disabled = false;
+                revealBtn.style.display = state.filepath ? "" : "none";
             } else if (state.status === "error") {
                 evtSource.close();
                 showError(state.error || "Download failed");

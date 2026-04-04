@@ -322,6 +322,23 @@ header h1 {
     word-break: break-all;
 }
 
+.reveal-btn {
+    margin-top: 14px;
+    padding: 8px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.reveal-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
 .hidden {
     display: none !important;
 }

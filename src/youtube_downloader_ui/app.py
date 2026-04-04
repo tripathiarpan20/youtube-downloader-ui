@@ -1,6 +1,9 @@
 """Flask application with API routes for the YouTube downloader."""
 
 import json
+import os
+import platform
+import subprocess
 import time
 import threading
 import uuid
@@ -51,6 +54,7 @@ def start_download():
         "speed": "",
         "eta": "",
         "filename": "",
+        "filepath": "",
         "error": "",
     }
 
@@ -72,6 +76,24 @@ def start_download():
     thread.start()
 
     return jsonify({"download_id": download_id})
+
+
+@app.route("/api/reveal/<download_id>")
+def reveal_file(download_id):
+    state = downloads.get(download_id)
+    if not state or not state.get("filepath"):
+        return jsonify({"error": "File not found"}), 404
+    filepath = state["filepath"]
+    if not os.path.exists(filepath):
+        return jsonify({"error": "File does not exist"}), 404
+    system = platform.system()
+    if system == "Darwin":
+        subprocess.run(["open", "-R", filepath])
+    elif system == "Windows":
+        subprocess.run(["explorer", "/select,", filepath])
+    else:
+        subprocess.run(["xdg-open", os.path.dirname(filepath)])
+    return jsonify({"ok": True})
 
 
 @app.route("/api/progress/<download_id>")
